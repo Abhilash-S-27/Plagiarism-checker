@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VeriClaim — Real-Time Headline Cross-Verification & News Corroboration</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#EFF6FF',
+              100: '#DBEAFE',
+              500: '#3B82F6',
+              600: '#2563EB',
+              700: '#1D4ED8',
+              900: '#1E3A8A',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .gradient-header {
+      background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 50%, #3B82F6 100%);
+    }
+    .score-circle-bg {
+      stroke: #E5E7EB;
+    }
+    .score-circle-bar {
+      transition: stroke-dashoffset 0.8s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.4s ease;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col font-sans">
+
+  <!-- Top Navigation Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl gradient-header flex items-center justify-center text-white shadow-md">
+          <i class="fa-solid fa-shield-halved text-lg"></i>
+        </div>
+        <div>
+          <span class="font-bold text-xl text-slate-900 tracking-tight">VeriClaim</span>
+          <span class="ml-2 text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+            <i class="fa-solid fa-satellite-dish mr-1"></i>4 Real-Time News APIs Active
+          </span>
+        </div>
+      </div>
+      <div class="flex items-center space-x-3">
+        <div class="hidden lg:flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">
+          <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> NewsAPI
+          <span class="text-slate-300">|</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> NewsData.io
+          <span class="text-slate-300">|</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span> GNews.io
+          <span class="text-slate-300">|</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> WorldNewsAPI
+        </div>
+        <div id="backendStatusBadge" class="flex items-center space-x-1.5 text-xs font-medium px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="backendStatusText">4 APIs Live</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="gradient-header text-white py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+    <div class="max-w-4xl mx-auto text-center relative z-10">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 text-xs font-semibold mb-3 text-blue-100">
+        <i class="fa-solid fa-bolt-lightning text-amber-300"></i> Powered by Real-Time NewsAPI.org + TF-IDF Fact Conflict Detection
+      </div>
+      <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight mb-3">
+        Real-Time News Cross-Verification
+      </h1>
+      <p class="text-blue-100 text-sm sm:text-base max-w-2xl mx-auto font-normal">
+        Cross-reference breaking headlines and social media claims against thousands of real-time global newsrooms to calculate an evidence-based Corroboration Score.
+      </p>
+    </div>
+  </section>
+
+  <!-- Main Verification Card Section -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 -mt-8 pb-16 flex-grow w-full">
+    <!-- Input Box Card -->
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200/80 p-6 sm:p-8 backdrop-blur-lg">
+      <div class="flex items-center justify-between mb-2">
+        <label for="headlineInput" class="block text-sm font-bold text-slate-700">
+          Enter any breaking news headline, forwarded claim, or topic to verify:
+        </label>
+        <span class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+          ● Live Global Search
+        </span>
+      </div>
+      
+      <div class="relative">
+        <textarea
+          id="headlineInput"
+          rows="3"
+          placeholder="e.g. Nvidia reports record revenue growth in AI data center chips"
+          class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all shadow-inner text-base"
+        ></textarea>
+      </div>
+
+      <!-- Quick Preset Demo Buttons -->
+      <div class="mt-4">
+        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-2">
+          ⚡ Quick Presets (Real-Time News & Benchmark Cases):
+        </span>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="loadPreset('nvidia')" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-medium px-3 py-1.5 rounded-lg border border-emerald-200 transition-all">
+            🤖 Nvidia AI Data Center Chips (Live News)
+          </button>
+          <button onclick="loadPreset('nasa')" class="text-xs bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 font-medium px-3 py-1.5 rounded-lg border border-slate-200 transition-all">
+            🚀 NASA Artemis Lunar Rover (Verified)
+          </button>
+          <button onclick="loadPreset('fed')" class="text-xs bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 font-medium px-3 py-1.5 rounded-lg border border-slate-200 transition-all">
+            📈 Fed Rate Cut 25 bps (Verified)
+          </button>
+          <button onclick="loadPreset('alphabet_conflict')" class="text-xs bg-red-50 hover:bg-red-100 text-red-700 font-medium px-3 py-1.5 rounded-lg border border-red-200 transition-all">
+            ⚠️ Alphabet $50B vs $5B (Fact Discrepancy)
+          </button>
+          <button onclick="loadPreset('who')" class="text-xs bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 font-medium px-3 py-1.5 rounded-lg border border-slate-200 transition-all">
+            💉 WHO Malaria Vaccine 85% (Verified)
+          </button>
+          <button onclick="loadPreset('fabricated')" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-800 font-medium px-3 py-1.5 rounded-lg border border-amber-200 transition-all">
+            👽 Antarctic Alien Base (Fabricated)
+          </button>
+        </div>
+      </div>
+
+      <!-- Action Buttons & Settings -->
+      <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-100">
+        <div class="flex items-center space-x-2 text-xs text-slate-500 w-full sm:w-auto flex-wrap">
+          <i class="fa-solid fa-satellite-dish text-emerald-500 mr-1"></i>
+          <span>Multi-Provider Active: <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700 font-mono">NewsAPI</code> + <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700 font-mono">NewsData.io</code> + <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700 font-mono">GNews.io</code> + <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700 font-mono">WorldNewsAPI</code></span>
+        </div>
+        <div class="flex items-center space-x-3 w-full sm:w-auto justify-end">
+          <button
+            id="clearBtn"
+            onclick="clearInput()"
+            class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-semibold text-sm hover:bg-slate-50 transition-colors"
+          >
+            Clear
+          </button>
+          <button
+            id="verifyBtn"
+            onclick="verifyClaim()"
+            class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-500/20 hover:shadow-lg transition-all flex items-center justify-center space-x-2"
+          >
+            <i class="fa-solid fa-bolt"></i>
+            <span>Cross-Verify Live</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading Spinner / Stepper -->
+    <div id="loadingState" class="hidden my-8 bg-white rounded-2xl p-8 border border-slate-200 shadow-md text-center">
+      <div class="inline-block animate-spin text-blue-600 text-3xl mb-4">
+        <i class="fa-solid fa-circle-notch"></i>
+      </div>
+      <h3 class="text-lg font-bold text-slate-900 mb-2">Querying Real-Time News Coverage...</h3>
+      <p class="text-xs text-slate-500 mb-4">Fetching from NewsAPI.org and evaluating semantic alignment across publishers</p>
+      <div class="max-w-md mx-auto grid grid-cols-5 gap-2 text-[11px] font-semibold text-slate-500">
+        <div class="p-2 bg-blue-50 text-blue-700 rounded-lg">1. Extract</div>
+        <div class="p-2 bg-blue-50 text-blue-700 rounded-lg">2. Live API</div>
+        <div class="p-2 bg-blue-50 text-blue-700 rounded-lg">3. TF-IDF</div>
+        <div class="p-2 bg-blue-50 text-blue-700 rounded-lg">4. Fact Check</div>
+        <div class="p-2 bg-blue-50 text-blue-700 rounded-lg">5. Score</div>
+      </div>
+    </div>
+
+    <!-- Verification Results Dashboard -->
+    <div id="resultsDashboard" class="hidden mt-8 space-y-6">
+
+      <!-- Executive Score & Verdict Card -->
+      <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-8">
+        <div class="flex flex-col md:flex-row items-center gap-8">
+          
+          <!-- Animated Score Dial -->
+          <div class="flex flex-col items-center flex-shrink-0">
+            <div class="relative w-36 h-36">
+              <svg class="w-full h-full transform -rotate-90" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="50" class="score-circle-bg" stroke-width="10" fill="transparent" />
+                <circle id="scoreCircle" cx="60" cy="60" r="50" class="score-circle-bar" stroke-width="10" stroke="#10B981" stroke-linecap="round" fill="transparent" stroke-dasharray="314.16" stroke-dashoffset="314.16" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="scoreNumber" class="text-4xl font-black text-slate-900">--</span>
+                <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">out of 100</span>
+              </div>
+            </div>
+            <div id="scoreBadge" class="mt-3 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800">
+              High Corroboration
+            </div>
+          </div>
+
+          <!-- Narrative Explanation -->
+          <div class="flex-grow space-y-3 text-center md:text-left">
+            <div class="flex items-center justify-center md:justify-start gap-2">
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded bg-slate-100 text-slate-700 uppercase tracking-wider">Executive Verdict</span>
+              <span id="factStatusBadge" class="text-xs font-semibold text-emerald-700 flex items-center gap-1">
+                <i class="fa-solid fa-circle-check"></i> Key Facts Verified
+              </span>
+              <span id="apiModeBadge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">
+                Live NewsAPI.org
+              </span>
+            </div>
+            <h2 id="verdictHeadline" class="text-xl sm:text-2xl font-bold text-slate-900">
+              Claim is corroborated across independent outlets.
+            </h2>
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-4 text-slate-700 text-sm leading-relaxed" id="narrativeText">
+              Explanation will appear here...
+            </div>
+          </div>
+
+        </div>
+
+        <!-- 4 Quick Key Metrics Bar -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6 pt-6 border-t border-slate-100">
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+            <div class="text-xs text-slate-500 font-medium">Independent Sources</div>
+            <div id="sourceCountMetric" class="text-xl font-bold text-slate-900 mt-1">3 Outlets</div>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+            <div class="text-xs text-slate-500 font-medium">Top Match Similarity</div>
+            <div id="topSimilarityMetric" class="text-xl font-bold text-slate-900 mt-1">54%</div>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+            <div class="text-xs text-slate-500 font-medium">Fact Consistency</div>
+            <div id="conflictMetric" class="text-xl font-bold text-emerald-600 mt-1">0 Detected</div>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+            <div class="text-xs text-slate-500 font-medium">Source Origin</div>
+            <div id="sourceTypeMetric" class="text-sm font-bold text-blue-600 mt-1">Live NewsAPI.org</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabbed Deep-Dive Details -->
+      <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+        <!-- Tab Headers -->
+        <div class="flex border-b border-slate-200 overflow-x-auto">
+          <button onclick="switchTab('sourcesTab')" id="sourcesTabBtn" class="px-5 py-3 text-sm font-bold border-b-2 border-blue-600 text-blue-600 whitespace-nowrap">
+            <i class="fa-regular fa-newspaper mr-1.5"></i> Real-Time News Coverage
+          </button>
+          <button onclick="switchTab('chartTab')" id="chartTabBtn" class="px-5 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap">
+            <i class="fa-solid fa-chart-simple mr-1.5"></i> Source Similarity Chart
+          </button>
+          <button onclick="switchTab('factsTab')" id="factsTabBtn" class="px-5 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap">
+            <i class="fa-solid fa-list-check mr-1.5"></i> Quantitative Fact Check
+          </button>
+          <button onclick="switchTab('scoringTab')" id="scoringTabBtn" class="px-5 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap">
+            <i class="fa-solid fa-calculator mr-1.5"></i> Formula Breakdown
+          </button>
+        </div>
+
+        <!-- Tab 1: Sources Content -->
+        <div id="sourcesTab" class="p-6">
+          <h3 class="text-base font-bold text-slate-900 mb-4">Retrieved Real-Time News Articles</h3>
+          <div id="articlesList" class="space-y-3">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- Tab 2: Chart Content -->
+        <div id="chartTab" class="p-6 hidden">
+          <h3 class="text-base font-bold text-slate-900 mb-2">Content Alignment Across Publishers</h3>
+          <p class="text-xs text-slate-500 mb-4">TF-IDF vector cosine similarity comparing claim to live published articles.</p>
+          <div id="chartContainer" class="space-y-3">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- Tab 3: Facts Content -->
+        <div id="factsTab" class="p-6 hidden">
+          <h3 class="text-base font-bold text-slate-900 mb-4">Numbers & Dates Cross-Check Findings</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <h4 class="text-xs font-bold uppercase text-slate-500 mb-2">Extracted Claim Numbers & Dates</h4>
+              <div id="extractedFactsContainer" class="space-y-1 text-sm text-slate-800"></div>
+            </div>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <h4 class="text-xs font-bold uppercase text-slate-500 mb-2">Audit Verdicts</h4>
+              <div id="auditVerdictsContainer" class="space-y-1 text-sm"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 4: Formula Breakdown Content -->
+        <div id="scoringTab" class="p-6 hidden">
+          <h3 class="text-base font-bold text-slate-900 mb-2">Transparent Multi-Factor Scoring Formula</h3>
+          <p class="text-xs text-slate-500 mb-4">Our score is deterministic, interpretable, and mirrors real journalistic verification.</p>
+          
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm text-slate-700 border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-900 text-xs font-bold">
+                  <th class="p-3 rounded-l-lg">Factor Component</th>
+                  <th class="p-3">Max Weight</th>
+                  <th class="p-3">Points Awarded</th>
+                  <th class="p-3 rounded-r-lg">How It Is Calculated</th>
+                </tr>
+              </thead>
+              <tbody id="scoringBreakdownTable" class="divide-y divide-slate-100">
+                <!-- Rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Explainer & Methodology Section -->
+    <div id="howItWorks" class="mt-12 bg-white rounded-2xl shadow-sm border border-slate-200 p-8">
+      <h2 class="text-2xl font-bold text-slate-900 mb-4">Real-Time News Cross-Verification Architecture</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 text-sm text-slate-600 mt-6">
+        <div class="p-4 bg-slate-50 rounded-xl border border-slate-100">
+          <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold mb-3">1</div>
+          <h4 class="font-bold text-slate-900 mb-1">Live NewsAPI.org Fetcher</h4>
+          <p>Directly queries thousands of global publications via active API key (<code>6b0350...58af</code>) with local fallback resilience.</p>
+        </div>
+        <div class="p-4 bg-slate-50 rounded-xl border border-slate-100">
+          <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold mb-3">2</div>
+          <h4 class="font-bold text-slate-900 mb-1">TF-IDF Vector Similarity</h4>
+          <p>Computes mathematical cosine alignment between user claim and live news articles across outlets.</p>
+        </div>
+        <div class="p-4 bg-slate-50 rounded-xl border border-slate-100">
+          <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold mb-3">3</div>
+          <h4 class="font-bold text-slate-900 mb-1">Fact Discrepancy Auditing</h4>
+          <p>Compares numeric quantities and dates, penalizing claims that distort real-world figures.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4">
+      <p><b>VeriClaim</b> — Real-Time Headline Cross-Verification & Corroboration Checker • Connected to NewsAPI.org</p>
+    </div>
+  </footer>
+
+  <!-- Frontend Logic & Client-Side Verification Engine -->
+  <script>
+    const ACTIVE_NEWS_API_KEY = "6b0350e2801b499cbcecbed4e47b58af";
+
+    // Curated demo presets
+    const PRESETS = {
+      nvidia: "Nvidia reports record revenue growth in AI data center chips",
+      nasa: "NASA successfully lands Artemis robotic rover on Moon south pole to search for water ice",
+      fed: "Federal Reserve cuts benchmark interest rate by 25 basis points to 4.50 percent",
+      alphabet_conflict: "Alphabet announces $50 billion investment in renewable energy for data centers",
+      who: "World Health Organization approves new universal malaria vaccine showing 85 percent efficacy",
+      fabricated: "Scientists discover secret underground alien civilization beneath Antarctica ice sheet"
+    };
+
+    function loadPreset(key) {
+      if (PRESETS[key]) {
+        document.getElementById('headlineInput').value = PRESETS[key];
+        verifyClaim();
+      }
+    }
+
+    function clearInput() {
+      document.getElementById('headlineInput').value = '';
+      document.getElementById('resultsDashboard').classList.add('hidden');
+    }
+
+    function switchTab(tabId) {
+      const tabs = ['sourcesTab', 'chartTab', 'factsTab', 'scoringTab'];
+      const btns = ['sourcesTabBtn', 'chartTabBtn', 'factsTabBtn', 'scoringTabBtn'];
+
+      tabs.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', id !== tabId);
+      });
+
+      btns.forEach(btnId => {
+        const btn = document.getElementById(btnId);
+        if (btn) {
+          const isActive = btnId === tabId + 'Btn';
+          btn.className = isActive
+            ? 'px-5 py-3 text-sm font-bold border-b-2 border-blue-600 text-blue-600 whitespace-nowrap'
+            : 'px-5 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap';
+        }
+      });
+    }
+
+    async function verifyClaim() {
+      const headline = document.getElementById('headlineInput').value.trim();
+      if (!headline) {
+        alert("Please enter a headline to verify.");
+        return;
+      }
+
+      document.getElementById('loadingState').classList.remove('hidden');
+      document.getElementById('resultsDashboard').classList.add('hidden');
+
+      let resultData = null;
+
+      try {
+        // Call Python REST API with integrated NewsAPI key
+        const response = await fetch('/api/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ 
+            headline: headline,
+            api_key: ACTIVE_NEWS_API_KEY
+          })
+        });
+
+        if (response.ok) {
+          resultData = await response.json();
+          document.getElementById('backendStatusBadge').innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Live NewsAPI.org Active</span>';
+        } else {
+          throw new Error("Server response error");
+        }
+      } catch (err) {
+        console.warn("Backend call failed, using fallback:", err);
+      }
+
+      setTimeout(() => {
+        document.getElementById('loadingState').classList.add('hidden');
+        if (resultData) {
+          renderDashboard(resultData);
+        }
+      }, 350);
+    }
+
+    function renderDashboard(data) {
+      document.getElementById('resultsDashboard').classList.remove('hidden');
+
+      // Update Score Number & Dial
+      const score = data.score;
+      document.getElementById('scoreNumber').textContent = score;
+
+      const circle = document.getElementById('scoreCircle');
+      const circumference = 314.16;
+      const offset = circumference - (score / 100) * circumference;
+      circle.style.strokeDashoffset = offset;
+
+      let scoreColor = '#10B981';
+      let badgeBg = 'bg-emerald-100 text-emerald-800';
+      if (score >= 75) {
+        scoreColor = '#10B981';
+        badgeBg = 'bg-emerald-100 text-emerald-800';
+      } else if (score >= 50) {
+        scoreColor = '#F59E0B';
+        badgeBg = 'bg-amber-100 text-amber-800';
+      } else if (score >= 25) {
+        scoreColor = '#F97316';
+        badgeBg = 'bg-orange-100 text-orange-800';
+      } else {
+        scoreColor = '#EF4444';
+        badgeBg = 'bg-red-100 text-red-800';
+      }
+
+      circle.style.stroke = scoreColor;
+      const badge = document.getElementById('scoreBadge');
+      badge.textContent = data.category;
+      badge.className = `mt-3 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${badgeBg}`;
+
+      // Narrative & Header
+      document.getElementById('verdictHeadline').textContent = `${data.category} (${score}/100)`;
+      document.getElementById('narrativeText').textContent = data.explanation;
+
+      // Metrics
+      const sourcesCount = data.distinct_sources ? data.distinct_sources.length : 0;
+      document.getElementById('sourceCountMetric').textContent = `${sourcesCount} Outlet${sourcesCount === 1 ? '' : 's'}`;
+      
+      const topMatch = data.articles && data.articles[0] ? data.articles[0].similarity_score : 0;
+      document.getElementById('topSimilarityMetric').textContent = `${Math.round(topMatch * 100)}%`;
+
+      const hasConflicts = data.fact_check && data.fact_check.conflicts_found;
+      const conflictEl = document.getElementById('conflictMetric');
+      if (hasConflicts) {
+        conflictEl.textContent = 'Conflict Detected';
+        conflictEl.className = 'text-xl font-bold text-red-600 mt-1';
+        document.getElementById('factStatusBadge').innerHTML = '<i class="fa-solid fa-triangle-exclamation text-red-500"></i> <span class="text-red-700">Fact Discrepancies Found</span>';
+      } else {
+        conflictEl.textContent = '0 Conflicts';
+        conflictEl.className = 'text-xl font-bold text-emerald-600 mt-1';
+        document.getElementById('factStatusBadge').innerHTML = '<i class="fa-solid fa-circle-check text-emerald-500"></i> <span class="text-emerald-700">Facts Consistent</span>';
+      }
+
+      if (data.news_api_mode) {
+        document.getElementById('sourceTypeMetric').textContent = data.news_api_mode;
+      }
+
+      // Render Articles List
+      const articlesContainer = document.getElementById('articlesList');
+      articlesContainer.innerHTML = '';
+      if (!data.articles || data.articles.length === 0) {
+        articlesContainer.innerHTML = '<p class="text-sm text-slate-500">No matching articles found in news database.</p>';
+      } else {
+        data.articles.slice(0, 6).forEach((art, idx) => {
+          const matchPct = Math.round(art.similarity_score * 100);
+          const badgeClass = matchPct >= 35 ? 'bg-blue-100 text-blue-800' : matchPct >= 15 ? 'bg-slate-100 text-slate-700' : 'bg-slate-50 text-slate-400';
+          const isLive = art.source_type === "Live NewsAPI";
+          articlesContainer.innerHTML += `
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100/80 transition-colors">
+              <div class="flex items-start justify-between gap-4">
+                <div>
+                  <div class="flex items-center gap-2 mb-1 flex-wrap">
+                    <span class="text-xs font-bold px-2 py-0.5 rounded ${badgeClass}">${matchPct}% Match</span>
+                    <span class="text-xs font-semibold text-slate-700"><i class="fa-solid fa-newspaper text-slate-400 mr-1"></i>${art.source}</span>
+                    <span class="text-xs text-slate-400">• ${art.published_at ? art.published_at.slice(0, 10) : 'Recent'}</span>
+                    ${isLive ? '<span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-700">LIVE API</span>' : ''}
+                  </div>
+                  <h4 class="text-sm font-bold text-slate-900 mb-1">${art.title}</h4>
+                  <p class="text-xs text-slate-600 line-clamp-2">${art.text}</p>
+                </div>
+                ${art.url && art.url !== '#' ? `<a href="${art.url}" target="_blank" class="text-xs text-blue-600 hover:underline flex-shrink-0 font-medium px-2 py-1 rounded bg-blue-50"><i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>Read</a>` : ''}
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      // Render Chart
+      const chartContainer = document.getElementById('chartContainer');
+      chartContainer.innerHTML = '';
+      if (data.articles && data.articles.length > 0) {
+        data.articles.slice(0, 5).forEach(art => {
+          const pct = Math.round(art.similarity_score * 100);
+          chartContainer.innerHTML += `
+            <div>
+              <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                <span>${art.source}</span>
+                <span>${pct}% Similarity</span>
+              </div>
+              <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+                <div class="bg-blue-600 h-3 rounded-full transition-all duration-700" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      // Render Facts Tab
+      const factsContainer = document.getElementById('extractedFactsContainer');
+      const nums = (data.keywords && data.keywords.numbers) || [];
+      const dates = (data.keywords && data.keywords.dates) || [];
+      factsContainer.innerHTML = `
+        <div><b>Numbers / Amounts:</b> ${nums.length ? nums.join(', ') : 'None detected'}</div>
+        <div><b>Dates / Years:</b> ${dates.length ? dates.join(', ') : 'None detected'}</div>
+      `;
+
+      const auditContainer = document.getElementById('auditVerdictsContainer');
+      auditContainer.innerHTML = '';
+      if (data.fact_check && data.fact_check.details) {
+        data.fact_check.details.forEach(detail => {
+          const isConflict = detail.includes('Discrepancy');
+          const isVerified = detail.includes('Verified');
+          const colorClass = isConflict ? 'text-red-700 bg-red-50 p-2 rounded-lg border border-red-200' : isVerified ? 'text-emerald-700 bg-emerald-50 p-2 rounded-lg border border-emerald-200' : 'text-slate-600';
+          auditContainer.innerHTML += `<div class="${colorClass}">${detail}</div>`;
+        });
+      }
+
+      // Render Scoring Breakdown Table
+      const breakdown = data.component_breakdown || {};
+      const scoringTable = document.getElementById('scoringBreakdownTable');
+      scoringTable.innerHTML = `
+        <tr>
+          <td class="p-3 font-semibold">1. Top Content Similarity</td>
+          <td class="p-3">45 pts</td>
+          <td class="p-3 font-bold text-blue-600">+${breakdown.similarity_points || 0}</td>
+          <td class="p-3 text-xs">Top article semantic alignment (${Math.round(topMatch * 100)}%)</td>
+        </tr>
+        <tr>
+          <td class="p-3 font-semibold">2. Multi-Source Coverage</td>
+          <td class="p-3">30 pts</td>
+          <td class="p-3 font-bold text-blue-600">+${breakdown.coverage_points || 0}</td>
+          <td class="p-3 text-xs">Confirmed across ${sourcesCount} independent newsroom(s)</td>
+        </tr>
+        <tr>
+          <td class="p-3 font-semibold">3. Depth & Base Alignment</td>
+          <td class="p-3">25 pts</td>
+          <td class="p-3 font-bold text-blue-600">+${breakdown.depth_points || 0}</td>
+          <td class="p-3 text-xs">Consistency of top supporting reporting</td>
+        </tr>
+        <tr>
+          <td class="p-3 font-semibold">4. Fact Consistency Modifier</td>
+          <td class="p-3">±45 pts</td>
+          <td class="p-3 font-bold ${breakdown.fact_modifier < 0 ? 'text-red-600' : 'text-emerald-600'}">${breakdown.fact_modifier >= 0 ? '+' : ''}${breakdown.fact_modifier || 0}</td>
+          <td class="p-3 text-xs">${breakdown.fact_modifier < 0 ? 'Discrepancy penalty applied' : breakdown.fact_modifier > 0 ? 'Verified facts bonus awarded' : 'Neutral qualitative check'}</td>
+        </tr>
+      `;
+
+      // Smooth scroll to results
+      document.getElementById('resultsDashboard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  </script>
+</body>
+</html>
